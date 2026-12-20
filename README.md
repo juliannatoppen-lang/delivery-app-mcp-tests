@@ -1,29 +1,20 @@
-# Test Automation Template
+# Delivery App Mocked Tests & Playwright MCP
 
-This project is a **Test Automation Template** designed for the course at **Tallinn Learning School**. It is intended for learning and practicing:
+## Запуск тестов
 
-- The **Page Object Pattern**.
-- Writing **End-to-End (E2E) Tests**.
-- Using **Mocks** with **Playwright**.
+1. Установите зависимости: `npm install && npx playwright install --with-deps`
+2. Скопируйте `env/prod.env.example` в `env/prod.env` и заполните `URL`, `TEST_USERNAME`, `TEST_PASSWORD`.
+3. Запуск тестов с моками: `npx playwright test tests/ui/order-mocks.spec.ts`
+4. Запуск всех тестов: `npx playwright test`
 
-## Configuration Instructions
+## Playwright MCP (сценарий DELIVERED)
 
-### Step 1: Rename the File
+### Использованный запрос к агенту
 
-Rename the provided `prod.env.example` file to `prod.env` in the root directory of the project.
+> «Используя Playwright MCP, открой приложение доставки, изучи поиск заказа через кнопку Status и страницу заказа `/order/:id`. Помоги добавить компонентный тест в `tests/ui/order-mocks.spec.ts`, подменив ответ `GET **/orders/*` данными заказа со статусом `DELIVERED`, и проверь отображение статуса в интерфейсе.»
 
-### Step 2: Fill in the Values
+### Как MCP помог реализовать кейс DELIVERED
 
-Open the `prod.env` file and fill in the following fields with the required configuration values:
-
-- **TEST_USERNAME**: The username for the service.
-- **TEST_PASSWORD**: The password for the service.
-- **URL**: The base URL for the service.
-
-Example:
-
-```plaintext
-TEST_USERNAME=myUsername
-TEST_PASSWORD=myPassword
-URL=https://example.com
-```
+- Через Playwright MCP были проверены локаторы модального окна поиска (`openStatusPopup-button`, `searchOrder-input`, `searchOrder-submitButton`) и структура ответа `GET /orders/{id}`.
+- Выяснено, что при статусе `"DELIVERED"` интерфейс отображает текст `"Order has been delivered"` и данные клиента.
+- На основе этого реализован `OrderStatusPage` и изолированный тест с моком `page.route` без зависимости от реального заказа на сервере.
