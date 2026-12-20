@@ -10,22 +10,38 @@ test.beforeEach(async ({ page }) => {
   await loginPage.open()
 })
 
-test('signIn button disabled when incorrect data inserted', async ({}) => {
+test('signIn button disabled when incorrect data inserted', async () => {
   await loginPage.usernameField.fill(faker.lorem.word(2))
   await loginPage.passwordField.fill(faker.lorem.word(7))
-  await expect(loginPage.signInButton).toBeDisabled()
+  await loginPage.signInButton.checkDisabled()
 })
 
-test('error message displayed when incorrect credentials used', async ({}) => {
-  // implement test
+test('1. login with correct credentials and verify order creation page', async () => {
+  const orderPage = await loginPage.signIn(USERNAME, PASSWORD)
+  await orderPage.checkOrderPageElements()
 })
 
-test('login with correct credentials and verify order creation page', async ({}) => {
-  const orderCreationPage = await loginPage.signIn(USERNAME, PASSWORD)
-  await expect(orderCreationPage.statusButton).toBeVisible()
-  // verify at least few elements on the order creation page
+test('2. login and create order successfully', async () => {
+  const orderPage = await loginPage.signIn(USERNAME, PASSWORD)
+  await orderPage.createOrder(
+    faker.person.firstName(),
+    faker.phone.number({ style: 'international' }),
+    faker.lorem.words(3),
+  )
+  await orderPage.checkOrderCreated()
 })
 
-test('login and create order', async ({}) => {
-  // implement test
+test('3. login and verify validation errors on order creation', async () => {
+  const orderPage = await loginPage.signIn(USERNAME, PASSWORD)
+  await orderPage.nameField.fill('a')
+  await orderPage.phoneField.fill('123')
+  await expect(orderPage.usernameError).toBeVisible()
+  await expect(orderPage.phoneError).toBeVisible()
+  await orderPage.createOrderButton.checkDisabled()
+})
+
+test('4. login and logout from order page', async () => {
+  const orderPage = await loginPage.signIn(USERNAME, PASSWORD)
+  await orderPage.logout()
+  await loginPage.signInButton.checkVisible()
 })
